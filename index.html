@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Game Randomizer</title>
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/theme-dbd.css">
+<link rel="stylesheet" href="css/theme-r6s.css">
+</head>
+<body>
+<header class="app-header">
+  <div class="header-inner">
+    <h1>Game Randomizer</h1>
+    <div class="header-controls">
+      <div class="game-switcher" id="game-switcher">
+        <button class="switcher-button" data-switch-game="dbd">DbD</button>
+        <button class="switcher-button" data-switch-game="r6s">R6S</button>
+      </div>
+      <button class="sound-toggle-button" id="sound-toggle-button" title="Sound an/aus">🔊</button>
+    </div>
+  </div>
+</header>
+
+<main id="app">
+  <section id="view-home" class="view">
+    <div class="game-picker">
+      <button class="game-card theme-dbd" data-game="dbd">
+        <span class="game-card-title">Dead by Daylight</span>
+      </button>
+      <button class="game-card theme-r6s" data-game="r6s">
+        <span class="game-card-title">Rainbow Six Siege</span>
+      </button>
+    </div>
+  </section>
+
+  <section id="view-dbd" class="view theme-dbd" hidden>
+    <button class="back-button" data-action="back">&larr; Zurück</button>
+    <h2>Dead by Daylight</h2>
+
+    <div class="tab-row">
+      <button class="tab-button active" data-tab="randomizer">Randomizer</button>
+      <button class="tab-button" data-tab="perkdb">Perk-Datenbank</button>
+      <button class="tab-button" data-tab="builds">Builds</button>
+      <button class="tab-button" data-tab="notes">Killer-Notizen</button>
+      <button class="tab-button" data-tab="challenges">Challenges</button>
+      <button class="tab-button" data-tab="history">Verlauf</button>
+    </div>
+
+    <div class="tab-panel" data-tabpanel="randomizer">
+      <div class="category-grid">
+        <article class="category-card" id="card-survivor-perks">
+          <h3>Survivor-Perks</h3>
+          <button class="roll-button" data-roll="survivor-perks">Würfeln</button>
+          <div class="result-list" id="result-survivor-perks"></div>
+        </article>
+
+        <article class="category-card" id="card-killer">
+          <h3>Killer</h3>
+          <button class="roll-button" data-roll="killer">Würfeln</button>
+          <div class="result-single" id="result-killer"></div>
+        </article>
+
+        <article class="category-card" id="card-killer-perks">
+          <h3>Killer-Perks</h3>
+          <button class="roll-button" data-roll="killer-perks">Würfeln</button>
+          <div class="result-list" id="result-killer-perks"></div>
+        </article>
+
+        <article class="category-card" id="card-item">
+          <h3>Item + Add-ons</h3>
+          <button class="roll-button" data-roll="item">Würfeln</button>
+          <div class="result-single" id="result-item"></div>
+          <div class="result-list" id="result-item-addons"></div>
+        </article>
+
+        <article class="category-card" id="card-map">
+          <h3>Map</h3>
+          <button class="roll-button" data-roll="map">Würfeln</button>
+          <div class="result-single" id="result-map"></div>
+        </article>
+
+        <article class="category-card" id="card-offering">
+          <h3>Offering</h3>
+          <button class="roll-button" data-roll="offering">Würfeln</button>
+          <div class="result-single" id="result-offering"></div>
+        </article>
+      </div>
+    </div>
+
+    <div class="tab-panel" data-tabpanel="perkdb" hidden>
+      <div class="browser-controls">
+        <div class="filter-row">
+          <label><input type="radio" name="dbd-perk-role" value="survivor" checked> Survivor-Perks</label>
+          <label><input type="radio" name="dbd-perk-role" value="killer"> Killer-Perks</label>
+        </div>
+        <input type="search" id="dbd-perk-search" class="search-input" placeholder="Perk suchen...">
+      </div>
+      <div class="perk-browser-list" id="dbd-perk-browser-list"></div>
+    </div>
+
+    <div class="tab-panel" data-tabpanel="builds" hidden>
+      <div class="tab-group" id="dbd-builds-subtabs">
+        <div class="tab-row">
+          <button class="tab-button active" data-tab="own">Eigene Builds</button>
+          <button class="tab-button" data-tab="popular">Beliebte Builds</button>
+        </div>
+
+        <div class="tab-panel" data-tabpanel="own">
+          <div class="build-creator">
+            <div class="filter-row">
+              <label><input type="radio" name="build-role" value="survivor" checked> Survivor</label>
+              <label><input type="radio" name="build-role" value="killer"> Killer</label>
+            </div>
+            <input type="text" id="build-name-input" class="search-input" placeholder="Build-Name (optional)">
+            <div class="build-slot-row">
+              <select class="build-slot-select" data-slot="0"></select>
+              <select class="build-slot-select" data-slot="1"></select>
+              <select class="build-slot-select" data-slot="2"></select>
+              <select class="build-slot-select" data-slot="3"></select>
+            </div>
+            <p class="build-error" id="build-error" hidden>Bitte 4 unterschiedliche Perks wählen.</p>
+            <button class="roll-button" id="save-build-button">Build speichern</button>
+          </div>
+          <h3 class="builds-subheading">Gespeicherte Builds</h3>
+          <div class="build-list" id="own-builds-list"></div>
+        </div>
+
+        <div class="tab-panel" data-tabpanel="popular" hidden>
+          <div class="build-list" id="popular-builds-list"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-panel" data-tabpanel="notes" hidden>
+      <div class="notes-list" id="killer-notes-list"></div>
+    </div>
+
+    <div class="tab-panel" data-tabpanel="challenges" hidden>
+      <div class="category-grid">
+        <article class="category-card" id="card-challenge">
+          <h3>Zufalls-Challenge</h3>
+          <button class="roll-button" id="roll-challenge-button">Neue Challenge</button>
+          <div class="result-single" id="result-challenge"></div>
+        </article>
+      </div>
+    </div>
+
+    <div class="tab-panel" data-tabpanel="history" hidden>
+      <h3 class="builds-subheading">Favoriten</h3>
+      <div class="history-list" id="dbd-favorites-list"></div>
+      <h3 class="builds-subheading">Letzte Ergebnisse</h3>
+      <div class="history-list" id="dbd-history-list"></div>
+    </div>
+  </section>
+
+  <section id="view-r6s" class="view theme-r6s" hidden>
+    <button class="back-button" data-action="back">&larr; Zurück</button>
+    <h2>Rainbow Six Siege</h2>
+
+    <div class="tab-row">
+      <button class="tab-button active" data-tab="randomizer">Operator-Randomizer</button>
+      <button class="tab-button" data-tab="maps">Karten</button>
+      <button class="tab-button" data-tab="loadouts">Loadouts</button>
+      <button class="tab-button" data-tab="bans">Ban-Picker</button>
+      <button class="tab-button" data-tab="history">Verlauf</button>
+    </div>
+
+    <div class="tab-panel" data-tabpanel="randomizer">
+      <div class="category-grid">
+        <article class="category-card" id="card-operator">
+          <h3>Operator</h3>
+          <div class="filter-row">
+            <label><input type="radio" name="r6s-role" value="both" checked> Beide</label>
+            <label><input type="radio" name="r6s-role" value="attacker"> Nur Attacker</label>
+            <label><input type="radio" name="r6s-role" value="defender"> Nur Defender</label>
+          </div>
+          <button class="roll-button" data-roll="operator">Würfeln</button>
+          <div class="result-single" id="result-operator"></div>
+        </article>
+
+        <article class="category-card" id="card-weapon">
+          <h3>Waffen-Loadout</h3>
+          <button class="roll-button" data-roll="weapon">Würfeln</button>
+          <div class="result-single" id="result-weapon"></div>
+        </article>
+
+        <article class="category-card" id="card-gadget">
+          <h3>Gadget</h3>
+          <div class="filter-row">
+            <label><input type="radio" name="r6s-gadget-role" value="attacker" checked> Attacker</label>
+            <label><input type="radio" name="r6s-gadget-role" value="defender"> Defender</label>
+          </div>
+          <button class="roll-button" data-roll="gadget">Würfeln</button>
+          <div class="result-single" id="result-gadget"></div>
+        </article>
+
+        <article class="category-card" id="card-r6s-map">
+          <h3>Map</h3>
+          <button class="roll-button" data-roll="r6s-map">Würfeln</button>
+          <div class="result-single" id="result-r6s-map"></div>
+        </article>
+      </div>
+    </div>
+
+    <div class="tab-panel" data-tabpanel="maps" hidden>
+      <div class="browser-controls">
+        <select id="r6s-map-select" class="search-input"></select>
+      </div>
+      <div class="map-detail">
+        <h3>Stockwerke</h3>
+        <div class="floor-row" id="r6s-map-floors"></div>
+        <h3>Callouts</h3>
+        <div class="callout-grid" id="r6s-map-callouts"></div>
+      </div>
+    </div>
+
+    <div class="tab-panel" data-tabpanel="loadouts" hidden>
+      <div class="build-creator">
+        <select id="loadout-operator-select" class="search-input"></select>
+        <div class="build-slot-row">
+          <select id="loadout-primary-select" class="loadout-slot-select"></select>
+          <select id="loadout-secondary-select" class="loadout-slot-select"></select>
+          <select id="loadout-gadget-select" class="loadout-slot-select"></select>
+        </div>
+        <input type="text" id="loadout-name-input" class="search-input" placeholder="Loadout-Name (optional)">
+        <button class="roll-button" id="save-loadout-button">Loadout speichern</button>
+      </div>
+      <h3 class="builds-subheading">Gespeicherte Loadouts</h3>
+      <div class="build-list" id="own-loadouts-list"></div>
+    </div>
+
+    <div class="tab-panel" data-tabpanel="bans" hidden>
+      <div class="browser-controls">
+        <button class="button-secondary" id="random-bans-button">Zufällige Bans vorschlagen</button>
+        <button class="button-secondary button-danger" id="clear-bans-button">Bans zurücksetzen</button>
+      </div>
+      <div class="ban-list" id="ban-operator-list"></div>
+    </div>
+
+    <div class="tab-panel" data-tabpanel="history" hidden>
+      <h3 class="builds-subheading">Favoriten</h3>
+      <div class="history-list" id="r6s-favorites-list"></div>
+      <h3 class="builds-subheading">Letzte Ergebnisse</h3>
+      <div class="history-list" id="r6s-history-list"></div>
+    </div>
+  </section>
+</main>
+
+<script src="js/data/dbd-killers.js"></script>
+<script src="js/data/dbd-rarity.js"></script>
+<script src="js/data/dbd-survivor-perks.js"></script>
+<script src="js/data/dbd-killer-perks.js"></script>
+<script src="js/data/dbd-perk-icons.js"></script>
+<script src="js/data/dbd-popular-builds.js"></script>
+<script src="js/data/dbd-items.js"></script>
+<script src="js/data/dbd-offerings.js"></script>
+<script src="js/data/dbd-maps.js"></script>
+<script src="js/data/dbd-challenges.js"></script>
+<script src="js/data/r6s-operators.js"></script>
+<script src="js/data/r6s-maps.js"></script>
+<script src="js/data/r6s-weapon-types.js"></script>
+<script src="js/data/r6s-gadgets.js"></script>
+<script src="js/randomizer-core.js"></script>
+<script src="js/games/history.js"></script>
+<script src="js/games/dbd.js"></script>
+<script src="js/games/dbd-builds.js"></script>
+<script src="js/games/dbd-notes.js"></script>
+<script src="js/games/dbd-challenges.js"></script>
+<script src="js/games/r6s.js"></script>
+<script src="js/games/r6s-loadouts.js"></script>
+<script src="js/games/r6s-bans.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
